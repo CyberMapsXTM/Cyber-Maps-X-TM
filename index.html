@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CYBER MAPS X™</title>
+
+<link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet"/>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+overflow:hidden;
+background:#000;
+color:white;
+}
+
+/* MAP */
+
+#map{
+position:absolute;
+width:100%;
+height:100vh;
+z-index:1;
+}
+
+/* OVERLAY */
+
+.overlay{
+position:absolute;
+inset:0;
+background:
+linear-gradient(to bottom,
+rgba(0,0,0,0.75),
+rgba(0,0,0,0.15),
+rgba(0,0,0,0.85));
+z-index:2;
+pointer-events:none;
+}
+
+/* TOPBAR */
+
+.topbar{
+position:absolute;
+top:0;
+left:0;
+right:0;
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+
+padding:25px 35px;
+
+z-index:10;
+
+background:rgba(0,0,0,0.35);
+backdrop-filter:blur(25px);
+
+border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+.logo{
+font-size:60px;
+font-weight:900;
+letter-spacing:2px;
+}
+
+.subtitle{
+margin-top:5px;
+font-size:14px;
+letter-spacing:5px;
+color:#9db7e3;
+}
+
+/* BUTTON */
+
+.btn{
+padding:18px 35px;
+border:none;
+border-radius:22px;
+
+background:
+linear-gradient(135deg,#2563eb,#60a5fa);
+
+color:white;
+
+font-size:18px;
+
+cursor:pointer;
+
+box-shadow:
+0 0 45px rgba(37,99,235,0.45);
+
+transition:0.3s;
+}
+
+.btn:hover{
+transform:scale(1.05);
+}
+
+/* LEFT PANEL */
+
+.left-panel{
+position:absolute;
+
+left:25px;
+top:145px;
+
+width:360px;
+
+padding:25px;
+
+z-index:10;
+
+border-radius:30px;
+
+background:rgba(0,0,0,0.35);
+
+backdrop-filter:blur(30px);
+
+border:1px solid rgba(255,255,255,0.08);
+}
+
+.left-panel h2{
+font-size:40px;
+margin-bottom:20px;
+}
+
+.voice-box{
+margin-top:14px;
+
+padding:18px;
+
+border-radius:20px;
+
+background:rgba(255,255,255,0.05);
+
+border:1px solid rgba(255,255,255,0.05);
+
+font-size:21px;
+}
+
+/* RIGHT PANEL */
+
+.right-panel{
+position:absolute;
+
+right:25px;
+top:145px;
+
+width:320px;
+
+padding:25px;
+
+z-index:10;
+
+border-radius:30px;
+
+background:rgba(0,0,0,0.35);
+
+backdrop-filter:blur(30px);
+
+border:1px solid rgba(255,255,255,0.08);
+}
+
+.right-panel h2{
+font-size:38px;
+margin-bottom:20px;
+}
+
+.system-line{
+display:flex;
+justify-content:space-between;
+
+padding:14px 0;
+
+font-size:19px;
+
+border-bottom:1px solid rgba(255,255,255,0.05);
+}
+
+.green{
+color:#22c55e;
+}
+
+.blue{
+color:#60a5fa;
+}
+
+.orange{
+color:#f59e0b;
+}
+
+/* AI CORE */
+
+.ai-core{
+margin-top:25px;
+
+width:160px;
+height:160px;
+
+margin-left:auto;
+margin-right:auto;
+
+border-radius:50%;
+
+display:flex;
+justify-content:center;
+align-items:center;
+
+font-size:24px;
+font-weight:800;
+
+background:
+radial-gradient(circle,#2563eb,#020617);
+
+box-shadow:
+0 0 45px rgba(37,99,235,0.45);
+
+animation:rotate 12s linear infinite;
+}
+
+@keyframes rotate{
+0%{
+transform:rotate(0deg);
+}
+100%{
+transform:rotate(360deg);
+}
+}
+
+/* BOTTOM PANEL */
+
+.bottom-panel{
+position:absolute;
+
+left:25px;
+right:25px;
+bottom:25px;
+
+padding:30px;
+
+z-index:10;
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+
+border-radius:35px;
+
+background:rgba(0,0,0,0.35);
+
+backdrop-filter:blur(35px);
+
+border:1px solid rgba(255,255,255,0.08);
+}
+
+.route-small{
+font-size:22px;
+color:#9ca3af;
+}
+
+.route-main{
+margin-top:10px;
+
+font-size:60px;
+font-weight:900;
+}
+
+.route-info{
+margin-top:10px;
+
+font-size:24px;
+
+color:#9ca3af;
+}
+
+.drive{
+display:flex;
+align-items:center;
+gap:18px;
+}
+
+.dot{
+width:18px;
+height:18px;
+
+border-radius:50%;
+
+background:#22c55e;
+
+box-shadow:
+0 0 25px #22c55e;
+
+animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+0%{
+transform:scale(1);
+}
+50%{
+transform:scale(1.4);
+opacity:0.5;
+}
+100%{
+transform:scale(1);
+}
+}
+
+/* SCAN */
+
+.scan{
+position:absolute;
+
+width:100%;
+height:2px;
+
+background:
+rgba(96,165,250,0.3);
+
+z-index:4;
+
+animation:scan 7s linear infinite;
+}
+
+@keyframes scan{
+0%{
+top:0;
+}
+100%{
+top:100%;
+}
+}
+
+/* FOOTER */
+
+.footer{
+position:absolute;
+
+bottom:8px;
+width:100%;
+
+text-align:center;
+
+font-size:12px;
+letter-spacing:3px;
+
+color:#666;
+
+z-index:15;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<div class="overlay"></div>
+
+<div class="scan"></div>
+
+<!-- TOPBAR -->
+
+<div class="topbar">
+
+<div>
+<div class="logo">CYBER MAPS X™</div>
+<div class="subtitle">
+BEYOND MAPS. BEYOND REALITY.
+</div>
+</div>
+
+<button class="btn" onclick="startDrive()">
+AI NAVIGATION™
+</button>
+
+</div>
+
+<!-- LEFT -->
+
+<div class="left-panel">
+
+<h2>AI Voice System™</h2>
+
+<div class="voice-box">
+“Stau voruus erkannt.”
+</div>
+
+<div class="voice-box">
+“Schnälleri Route aktiviert.”
+</div>
+
+<div class="voice-box">
+“I 300 Meter bitte rächts abbüge.”
+</div>
+
+</div>
+
+<!-- RIGHT -->
+
+<div class="right-panel">
+
+<h2>Realtime Systems™</h2>
+
+<div class="system-line">
+<span>GPS</span>
+<span class="green">CONNECTED</span>
+</div>
+
+<div class="system-line">
+<span>Weather AI</span>
+<span class="blue">ONLINE</span>
+</div>
+
+<div class="system-line">
+<span>Voice Engine</span>
+<span class="green">READY</span>
+</div>
+
+<div class="system-line">
+<span>Traffic Scanner</span>
+<span class="orange">SCANNING</span>
+</div>
+
+<div class="system-line">
+<span>OpenAI Assistant</span>
+<span class="green">ACTIVE</span>
+</div>
+
+<div class="ai-core">
+AI CORE
+</div>
+
+</div>
+
+<!-- BOTTOM -->
+
+<div class="bottom-panel">
+
+<div>
+
+<div class="route-small">
+Current Route
+</div>
+
+<div class="route-main">
+Lucerne → Zürich
+</div>
+
+<div class="route-info">
+Estimated arrival: 42 minutes
+</div>
+
+</div>
+
+<div class="drive">
+
+<div class="dot"></div>
+
+<button class="btn" onclick="startDrive()">
+START DRIVE
+</button>
+
+</div>
+
+</div>
+
+<div class="footer">
+CYBER MAPS X™ • PREMIUM AI NAVIGATION SYSTEM
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+
+<script>
+
+/* =========================
+BACKEND API
+========================= */
+
+const API_BASE =
+"http://localhost:3000";
+
+/* =========================
+MAP
+========================= */
+
+async function loadMap(){
+
+const response =
+await fetch(`${API_BASE}/config`);
+
+const config =
+await response.json();
+
+const map =
+new maplibregl.Map({
+
+container:'map',
+
+style:
+`https://api.maptiler.com/maps/hybrid/style.json?key=${config.maptilerKey}`,
+
+center:[8.2275,46.8182],
+
+zoom:9,
+
+pitch:78,
+
+bearing:40,
+
+antialias:true
+
+});
+
+map.addControl(
+new maplibregl.NavigationControl()
+);
+
+map.on('load',()=>{
+
+map.addSource('terrainSource',{
+
+type:'raster-dem',
+
+url:
+`https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=${config.maptilerKey}`,
+
+tileSize:256
+
+});
+
+map.setTerrain({
+
+source:'terrainSource',
+
+exaggeration:1.8
+
+});
+
+map.setFog({
+
+'range':[0.5,10],
+
+'color':'#0b1020',
+
+'horizon-blend':0.2,
+
+'high-color':'#1e293b',
+
+'space-color':'#000000',
+
+'star-intensity':0.15
+
+});
+
+map.flyTo({
+
+center:[8.5417,47.3769],
+
+zoom:11,
+
+pitch:80,
+
+bearing:55,
+
+speed:0.15,
+
+curve:1.9,
+
+essential:true
+
+});
+
+});
+
+}
+
+/* =========================
+START DRIVE
+========================= */
+
+async function startDrive(){
+
+await fetch(
+`${API_BASE}/voice`,
+{
+method:'POST',
+
+headers:{
+'Content-Type':'application/json'
+},
+
+body:JSON.stringify({
+
+text:
+'Stau voruus erkannt. Schnälleri Route aktiviert.'
+
+})
+
+});
+
+}
+
+/* =========================
+INIT
+========================= */
+
+loadMap();
+
+</script>
+
+</body>
+</html>
